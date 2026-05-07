@@ -1,0 +1,134 @@
+import React from 'react';
+import Link from 'next/link';
+import { getAudit } from '../../../lib/db';
+import ResultCard from '../../../components/ResultCard';
+import SummaryBox from '../../../components/SummaryBox';
+
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default async function ResultPage({ params }: PageProps) {
+  const { id } = await params;
+  const auditResult = getAudit(id);
+
+  if (!auditResult) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: '20px', padding: '24px' }}>
+        <div className="glass-panel animate-fade-in" style={{ padding: '40px', maxWidth: '450px', textAlign: 'center' }}>
+          <div style={{ 
+            width: '64px', 
+            height: '64px', 
+            borderRadius: '50%', 
+            background: 'rgba(239, 68, 68, 0.1)', 
+            border: '1px solid var(--danger)', 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'center',
+            margin: '0 auto 20px auto'
+          }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" strokeWidth="2">
+              <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, marginBottom: '10px' }}>Audit Report Not Found</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: '1.5', marginBottom: '24px' }}>
+            The audit URL is invalid, or the report has expired. Create a new audit to generate a fresh optimization report.
+          </p>
+          <Link href="/" className="btn-premium" style={{ display: 'inline-flex', width: '100%' }}>
+            Create New Audit
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* Navigation */}
+      <header style={{ 
+        borderBottom: '1px solid rgba(255, 255, 255, 0.05)', 
+        backdropFilter: 'blur(10px)', 
+        position: 'sticky', 
+        top: 0, 
+        zIndex: 100, 
+        background: 'rgba(3, 2, 9, 0.7)' 
+      }}>
+        <div style={{ 
+          maxWidth: '1200px', 
+          margin: '0 auto', 
+          padding: '16px 24px', 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center' 
+        }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ 
+              width: '32px', 
+              height: '32px', 
+              borderRadius: '8px', 
+              background: 'linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 800,
+              fontSize: '1rem',
+              color: 'white'
+            }}>
+              Φ
+            </div>
+            <span style={{ fontWeight: 800, fontSize: '1.25rem', letterSpacing: '-0.02em' }}>
+              Credex <span className="text-gradient-primary">Audit</span>
+            </span>
+          </Link>
+          <div>
+            <Link href="/" className="btn-premium" style={{ padding: '10px 20px', fontSize: '0.85rem' }}>
+              Run Your Own Audit
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main style={{ flex: 1, maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '48px 24px' }}>
+        
+        {/* Share Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '40px' }}>
+          <div>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              Shared Audit Report • Created {new Date(auditResult.createdAt).toLocaleDateString()}
+            </span>
+            <h1 style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.02em', marginTop: '4px' }}>
+              Optimization Report for <span className="text-gradient-primary">{auditResult.companyName}</span>
+            </h1>
+          </div>
+          <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+            ID: <code style={{ fontFamily: 'var(--font-mono)', color: 'white', background: 'rgba(255,255,255,0.05)', padding: '2px 6px', borderRadius: '4px' }}>{auditResult.id}</code>
+          </div>
+        </div>
+
+        {/* Audit Results Dashboard Grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '32px', alignItems: 'start' }}>
+          <ResultCard result={auditResult} isSharePage={true} />
+          <SummaryBox recommendations={auditResult.recommendations} />
+        </div>
+
+      </main>
+
+      {/* Footer */}
+      <footer style={{ borderTop: '1px solid rgba(255, 255, 255, 0.05)', padding: '32px 24px', background: 'rgba(2,1,5,0.9)', marginTop: '64px' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            © 2026 Credex AI Inc. All rights reserved.
+          </div>
+          <div style={{ display: 'flex', gap: '24px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            <Link href="/">Back to Landing</Link>
+            <a href="#">Support</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
