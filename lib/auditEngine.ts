@@ -1,4 +1,4 @@
-import { PRICING_DATA, ALTERNATIVE_RECOMMENDATIONS, ModelPricing } from './pricingData';
+import { PRICING_DATA, ALTERNATIVE_RECOMMENDATIONS, TOOL_PLAN_DATA, ToolProfile } from './pricingData';
 
 export interface ModelUsage {
   modelId: string;
@@ -18,11 +18,26 @@ export interface AuditInput {
   promptCachingAdopted: boolean;
   hasObservability: boolean;
   vectorDbSpend: number;
+  teamSize: number;
+  primaryUseCase: 'coding' | 'writing' | 'data' | 'research' | 'mixed';
+  tools: ToolProfile[];
+}
+
+export interface ToolAssessment {
+  toolId: string;
+  name: string;
+  plan: string;
+  seats: number;
+  monthlySpend: number;
+  primaryUseCase: string;
+  recommendation: string;
+  isRightSized: boolean;
+  estimatedSavings: number;
 }
 
 export interface AuditRecommendation {
   id: string;
-  category: 'model_swap' | 'prompt_caching' | 'llmops' | 'vector_db' | 'context_reduction';
+  category: 'model_swap' | 'prompt_caching' | 'llmops' | 'vector_db' | 'context_reduction' | 'plan_fit' | 'credit_optimization' | 'alternative_tool';
   title: string;
   description: string;
   monthlySavings: number;
@@ -48,11 +63,154 @@ export interface AuditResult {
     optimizedCost: number;
   }[];
   recommendations: AuditRecommendation[];
+  toolAssessments: ToolAssessment[];
   stats: {
     estimatedInputTokensM: number;
     estimatedOutputTokensM: number;
     averageCostPerMillionTokens: number;
   };
+}
+
+function getToolPlanCost(tool: ToolProfile) {
+  const planData = TOOL_PLAN_DATA[tool.id]?.plans[tool.plan];
+  if (!planData) return 0;
+  const seats = Math.max(tool.seats, 1);
+  if (planData.seatsIncluded === 0 && tool.monthlySpend > 0) {
+    return tool.monthlySpend;
+  }
+  return Math.round(planData.monthlyBase + planData.perSeat * seats);
+}
+
+function getNextCheaperPlan(tool: ToolProfile) {
+  const toolData = TOOL_PLAN_DATA[tool.id];
+  if (!toolData) return null;
+  const planKeys = Object.keys(toolData.plans || {});
+  const currentIndex = planKeys.indexOf(tool.plan);
+  if (currentIndex <= 0) return null;
+  const lowerKey = planKeys[currentIndex - 1];
+  const lowerPlan = toolData.plans[lowerKey];
+  return {
+    id: lowerKey,
+    label: lowerPlan.label,
+    cost: Math.round(lowerPlan.monthlyBase + lowerPlan.perSeat * Math.max(tool.seats, 1)),
+    description: lowerPlan.description,
+  };
+}
+
+function buildToolAssessment(tool: ToolProfile, teamSize: number, primaryUseCase: AuditInput['primaryUseCase']) {
+  const planCost = getToolPlanCost(tool);
+  const toolData = TOOL_PLAN_DATA[tool.id];
+  const source = toolData?.plans[tool.plan]?.source || 'vendor website';
+  let recommendation = 'This tool plan appears aligned with the selected profile.';
+  let estimatedSavings = 0;
+  let isRightSized = true;
+
+  if (!toolData) {
+    return {
+      toolId: tool.id,
+      name: tool.id,
+      plan: tool.plan,
+      seats: tool.seats,
+      monthlySpend: tool.monthlySpend,
+      primaryUseCase,
+      recommendation: 'No benchmark data exists for this tool. Confirm plan tier against vendor pricing.',
+      isRightSized: false,
+      estimatedSavings: 0,
+    } as ToolAssessment;
+  }
+
+  const cheaper = getNextCheaperPlan(tool);
+  if (tool.plan === 'enterprise' && tool.seats <= 3) {
+    recommendation = `Enterprise licensing is likely oversized for ${tool.seats} seats. Evaluate ${cheaper?.label || 'a lower tier'} or a custom Business/Team contract for better unit economics.`;
+    estimatedSavings = Math.round(Math.max(0, tool.monthlySpend - (cheaper?.cost || tool.monthlySpend * 0.4)));
+    isRightSized = false;
+  } else if (tool.plan === 'team' && tool.seats <= 2) {
+    recommendation = `Team tier for ${tool.seats} seats may be more than required. Compare against the lower ${cheaper?.label || 'tier'} plan and avoid paying for unused collaboration features.`;
+    estimatedSavings = Math.round(Math.max(0, tool.monthlySpend - (cheaper?.cost || tool.monthlySpend * 0.75)));
+    isRightSized = false;
+  } else if (tool.plan === 'business' && tool.seats <= 1) {
+    recommendation = `Business package for a single seat is likely overkill. Individual or Pro plans usually deliver the same capabilities for less than half the cost.`;
+    estimatedSavings = Math.round(Math.max(0, tool.monthlySpend - (cheaper?.cost || tool.monthlySpend * 0.6)));
+    isRightSized = false;
+  } else if (tool.plan === 'individual' && tool.seats > 1) {
+    recommendation = `Individual seat pricing is not optimal for ${tool.seats} seats. Switching to a centralized Business/Team license generally saves at least $${(toolData.plans.business?.perSeat || toolData.plans.team?.perSeat || 0) - (toolData.plans.individual?.perSeat || toolData.plans.pro?.perSeat || 0)} per additional seat.`;
+    estimatedSavings = Math.round(Math.max(0, tool.monthlySpend - planCost));
+    isRightSized = false;
+  } else if (tool.plan === 'api-direct' && tool.monthlySpend > 1500) {
+    recommendation = `Direct API spend is large enough to justify vendor credit and volume discount discussions. Many organizations earn 15-25% effective savings through startup, research, or annual commitment credits.`;
+    estimatedSavings = Math.round(tool.monthlySpend * 0.18);
+    isRightSized = true;
+  } else if (tool.plan === 'pro' && tool.seats >= 5 && tool.monthlySpend > 250) {
+    recommendation = `Pro tier may be economical for a single contributor, but look for a Business or team-equivalent plan if this spend is distributed across more than 4 seats.`;
+    estimatedSavings = 0;
+    isRightSized = true;
+  } else if (tool.plan === 'plus' && tool.seats > 1) {
+    recommendation = `ChatGPT Plus is intended for single-user access. Using it across multiple people adds licensing risk; Team or API direct is typically the right fit.`;
+    estimatedSavings = Math.round(tool.monthlySpend * 0.25);
+    isRightSized = false;
+  } else {
+    const target = toolData.bestFor[primaryUseCase];
+    recommendation = `This plan is reasonable for ${tool.seats} seats on ${toolData.name}. ${target}`;
+    isRightSized = true;
+    estimatedSavings = 0;
+  }
+
+  if (tool.plan === 'enterprise' && !tool.monthlySpend) {
+    recommendation = `Enterprise pricing should be validated with your vendor account team. Confirm whether the contract includes unused seats or overlapping services.`;
+    isRightSized = false;
+  }
+
+  return {
+    toolId: tool.id,
+    name: toolData.name,
+    plan: tool.plan,
+    seats: tool.seats,
+    monthlySpend: tool.monthlySpend,
+    primaryUseCase,
+    recommendation,
+    isRightSized,
+    estimatedSavings,
+  };
+}
+
+function buildAlternativeRecommendation(primaryUseCase: AuditInput['primaryUseCase'], activeTools: ToolProfile[]) {
+  if (activeTools.some((tool) => tool.id === 'chatgpt' && (tool.plan === 'team' || tool.plan === 'plus'))) {
+    return {
+      title: 'Evaluate Gemini or Anthropic API for high-volume chat workflows',
+      description: 'For conversation-heavy writing and research use cases, Gemini Pro/Ultra or Anthropic API direct often deliver similar response quality at lower effective cost than ChatGPT Team or multiple Plus seats.',
+      monthlySavings: 0,
+      savingsPercentage: 20,
+      effort: 'Medium' as const,
+      impact: 'High' as const,
+      category: 'alternative_tool' as const,
+    };
+  }
+
+  if (activeTools.some((tool) => tool.id === 'github-copilot' && tool.seats > 3)) {
+    return {
+      title: 'Consider GitHub Copilot Business over individual seat coverage',
+      description: 'If your team is larger than 3 developers, the Business tier is usually 40-60% more cost-effective than multiple Individual licenses.',
+      monthlySavings: 0,
+      savingsPercentage: 20,
+      effort: 'Low' as const,
+      impact: 'Medium' as const,
+      category: 'alternative_tool' as const,
+    };
+  }
+
+  if (activeTools.some((tool) => tool.id === 'openai-api' && tool.monthlySpend > 2000)) {
+    return {
+      title: 'Negotiate annual OpenAI credits or volume discounts',
+      description: 'Large OpenAI API usage should be benchmarked against credits and committed-use programs, which can reduce retail token costs by 15-30%.',
+      monthlySavings: Math.round(activeTools.filter((t) => t.id === 'openai-api').reduce((sum, t) => sum + t.monthlySpend, 0) * 0.18),
+      savingsPercentage: 18,
+      effort: 'Medium' as const,
+      impact: 'High' as const,
+      category: 'credit_optimization' as const,
+    };
+  }
+
+  return null;
 }
 
 export function runAudit(input: AuditInput): AuditResult {
@@ -64,6 +222,9 @@ export function runAudit(input: AuditInput): AuditResult {
     promptCachingAdopted,
     hasObservability,
     vectorDbSpend,
+    teamSize,
+    primaryUseCase,
+    tools,
   } = input;
 
   const uniqueId = Math.random().toString(36).substring(2, 11);
@@ -120,6 +281,38 @@ export function runAudit(input: AuditInput): AuditResult {
   const simpleTaskPercentage = (taskMap['classification'] || 0) + (taskMap['extraction'] || 0);
   const mediumTaskPercentage = (taskMap['summarization'] || 0) + (taskMap['chat'] || 0);
   const complexTaskPercentage = (taskMap['coding'] || 0) + (taskMap['reasoning'] || 0);
+
+  const activeTools = tools.filter((tool) => tool.active);
+  const toolAssessments = activeTools.map((tool) => buildToolAssessment(tool, teamSize, primaryUseCase));
+
+  toolAssessments.forEach((assessment) => {
+    if (!assessment.isRightSized && assessment.estimatedSavings > 0) {
+      recommendations.push({
+        id: `plan-fit-${assessment.toolId}`,
+        category: 'plan_fit',
+        title: `Review ${assessment.name} ${assessment.plan} plan fit`,
+        description: assessment.recommendation,
+        monthlySavings: assessment.estimatedSavings,
+        savingsPercentage: assessment.monthlySpend > 0 ? Math.round((assessment.estimatedSavings / assessment.monthlySpend) * 100) : 0,
+        effort: 'Low',
+        impact: 'Medium',
+      });
+    }
+  });
+
+  const alternativeRec = buildAlternativeRecommendation(primaryUseCase, activeTools);
+  if (alternativeRec) {
+    recommendations.push({
+      id: `alternative-${alternativeRec.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`,
+      category: alternativeRec.category,
+      title: alternativeRec.title,
+      description: alternativeRec.description,
+      monthlySavings: alternativeRec.monthlySavings,
+      savingsPercentage: alternativeRec.savingsPercentage,
+      effort: alternativeRec.effort,
+      impact: alternativeRec.impact,
+    });
+  }
 
   // Recommendation 1: Model Swaps
   modelCosts.forEach((mc) => {
@@ -333,6 +526,7 @@ const openai = new OpenAI({
     savingsPercentage,
     modelBreakdown: finalModelBreakdown,
     recommendations,
+    toolAssessments,
     stats: {
       estimatedInputTokensM: Math.round(totalInputTokensM * 100) / 100,
       estimatedOutputTokensM: Math.round(totalOutputTokensM * 100) / 100,

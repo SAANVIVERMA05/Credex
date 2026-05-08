@@ -26,3 +26,24 @@ Our optimization engine utilizes these predefined alternative model pathways whe
 - **Claude 3 Opus (`claude-3-opus`)** -> Recommend **Claude 3.5 Sonnet** (Saves **80%**) or **Claude 3 Haiku** (Saves **98%**).
 - **Claude 3.5 Sonnet (`claude-3-5-sonnet`)** -> Recommend **Claude 3 Haiku** (Saves **91%**).
 - **Gemini 1.5 Pro (`gemini-1-5-pro`)** -> Recommend **Gemini 1.5 Flash** (Saves **94%**).
+## Tool Plan Pricing & Sources
+
+| Tool | Plan | Monthly Cost | Notes | Source |
+| --- | --- | --- | --- | --- |
+| Cursor | Hobby | $0 | Free single-user tier. | https://cursor.com/pricing |
+| Cursor | Pro | $29/user | Typical single-user premium plan. | https://cursor.com/pricing |
+| Cursor | Business | $69/user | Team tier for engineering groups. | https://cursor.com/pricing |
+| GitHub Copilot | Individual | $10/user | Personal coding license. | https://github.com/features/copilot |
+| GitHub Copilot | Business | $19/user | Seat-based team billing. | https://github.com/features/copilot |
+| Claude | Free | $0 | No-cost access. | https://claude.com/pricing |
+| Claude | Pro | $20/user | Paid access for advanced usage. | https://claude.com/pricing |
+| Claude | Max | $30/user | Higher-capacity plan for long-form and reasoning. | https://claude.com/pricing |
+| Claude | Team | $24/user | Team licensing for collaboration. | https://claude.com/pricing |
+| ChatGPT | Plus | $20/user | Single-user chat access. | https://openai.com/chatgpt |
+| ChatGPT | Team | $30/user | Team seats for shared access. | https://openai.com/chatgpt |
+| Gemini | Pro | $20/user | Standard Gemini subscription. | https://developers.generativeai.google/products/model-pricing |
+| Gemini | Ultra | $40/user | Advanced Gemini capability. | https://developers.generativeai.google/products/model-pricing |
+| Windsurf | Free | $0 | Open-source or free self-hosted tier. | https://windsurf.ai |
+| Windsurf | Pro | $15/user | Paid turn-key support tier. | https://windsurf.ai |
+| Anthropic API | API direct | Usage-based | Token-based Anthropic API billing. | https://www.anthropic.com/pricing |
+| OpenAI API | API direct | Usage-based | Token-based OpenAI API billing. | https://openai.com/pricing |
