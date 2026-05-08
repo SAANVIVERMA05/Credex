@@ -170,6 +170,35 @@ export default function ResultCard({ result, isSharePage = false }: ResultCardPr
         </div>
       </div>
 
+      <div style={{ marginBottom: '32px' }}>
+        <h3 style={{ fontSize: '1.05rem', fontWeight: 600, marginBottom: '14px' }}>Tool Plan Audit</h3>
+        {result.toolAssessments.length === 0 ? (
+          <div style={{ padding: '20px', background: 'rgba(255,255,255,0.01)', border: '1px solid rgba(255,255,255,0.03)', borderRadius: '14px', color: 'var(--text-muted)' }}>
+            No active tool profiles were provided. Add your active tools to see plan-fit recommendations.
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {result.toolAssessments.map((assessment) => (
+              <div key={assessment.toolId} style={{ padding: '18px', background: 'rgba(255,255,255,0.01)', border: '1px solid rgba(255,255,255,0.03)', borderRadius: '14px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '10px' }}>
+                  <div>
+                    <div style={{ fontSize: '0.95rem', fontWeight: 700 }}>{assessment.name}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>{assessment.plan} • {assessment.seats} seat{assessment.seats === 1 ? '' : 's'}</div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '1rem', fontWeight: 700, color: assessment.isRightSized ? 'var(--success)' : 'var(--warning)' }}>
+                      {assessment.isRightSized ? 'Right-sized' : 'Review Plan'}
+                    </div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>${assessment.monthlySpend.toLocaleString()} / mo</div>
+                  </div>
+                </div>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: '1.6', margin: 0 }}>{assessment.recommendation}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Share Actions */}
       {!isSharePage && (
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '24px' }}>

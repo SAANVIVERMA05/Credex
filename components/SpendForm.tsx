@@ -1,12 +1,25 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AuditInput, AuditResult } from '../lib/auditEngine';
-import { PRICING_DATA } from '../lib/pricingData';
+import { PRICING_DATA, TOOL_PLAN_DATA, ToolProfile } from '../lib/pricingData';
 
 interface SpendFormProps {
   onAuditComplete: (result: AuditResult) => void;
 }
+
+const TOOL_IDS: ToolProfile[] = [
+  { id: 'cursor', plan: 'hobby', monthlySpend: 0, seats: 1, useCase: 'mixed', active: false },
+  { id: 'github-copilot', plan: 'individual', monthlySpend: 0, seats: 1, useCase: 'coding', active: false },
+  { id: 'claude', plan: 'free', monthlySpend: 0, seats: 1, useCase: 'mixed', active: false },
+  { id: 'chatgpt', plan: 'plus', monthlySpend: 0, seats: 1, useCase: 'mixed', active: false },
+  { id: 'anthropic-api', plan: 'api-direct', monthlySpend: 0, seats: 0, useCase: 'mixed', active: false },
+  { id: 'openai-api', plan: 'api-direct', monthlySpend: 0, seats: 0, useCase: 'mixed', active: false },
+  { id: 'gemini', plan: 'pro', monthlySpend: 0, seats: 1, useCase: 'mixed', active: false },
+  { id: 'windsurf', plan: 'free', monthlySpend: 0, seats: 1, useCase: 'mixed', active: false },
+];
+
+const STORAGE_KEY = 'credex-audit-form-state';
 
 export default function SpendForm({ onAuditComplete }: SpendFormProps) {
   const [companyName, setCompanyName] = useState('');
@@ -14,10 +27,9 @@ export default function SpendForm({ onAuditComplete }: SpendFormProps) {
   const [vectorDbSpend, setVectorDbSpend] = useState<number>(150);
   const [promptCachingAdopted, setPromptCachingAdopted] = useState(false);
   const [hasObservability, setHasObservability] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  // Model percentages (defaults to GPT-4o 60%, Claude 3.5 Sonnet 40%)
+  const [teamSize, setTeamSize] = useState<number>(3);
+  const [primaryUseCase, setPrimaryUseCase] = useState<'coding' | 'writing' | 'data' | 'research' | 'mixed'>('mixed');
+  const [tools, setTools] = useState<ToolProfile[]>(TOOL_IDS);
   const [models, setModels] = useState<Record<string, number>>({
     'gpt-4o': 60,
     'claude-3-5-sonnet': 40,
@@ -26,7 +38,6 @@ export default function SpendForm({ onAuditComplete }: SpendFormProps) {
     'claude-3-opus': 0,
   });
 
-  // Task percentages (defaults to classification 25%, extraction 25%, coding 25%, reasoning 25%)
   const [tasks, setTasks] = useState<Record<string, number>>({
     classification: 25,
     extraction: 25,
@@ -36,13 +47,59 @@ export default function SpendForm({ onAuditComplete }: SpendFormProps) {
     chat: 5,
   });
 
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    if (!saved) return;
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed.companyName) setCompanyName(parsed.companyName);
+      if (parsed.monthlySpend !== undefined) setMonthlySpend(parsed.monthlySpend);
+      if (parsed.vectorDbSpend !== undefined) setVectorDbSpend(parsed.vectorDbSpend);
+      if (parsed.promptCachingAdopted !== undefined) setPromptCachingAdopted(parsed.promptCachingAdopted);
+      if (parsed.hasObservability !== undefined) setHasObservability(parsed.hasObservability);
+      if (parsed.teamSize !== undefined) setTeamSize(parsed.teamSize);
+      if (parsed.primaryUseCase) setPrimaryUseCase(parsed.primaryUseCase);
+      if (parsed.tools) setTools(parsed.tools);
+      if (parsed.models) setModels(parsed.models);
+      if (parsed.tasks) setTasks(parsed.tasks);
+    } catch (error) {
+      console.warn('Failed to restore spend form state', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      companyName,
+      monthlySpend,
+      vectorDbSpend,
+      promptCachingAdopted,
+      hasObservability,
+      teamSize,
+      primaryUseCase,
+      tools,
+      models,
+      tasks,
+    }));
+  }, [companyName, monthlySpend, vectorDbSpend, promptCachingAdopted, hasObservability, teamSize, primaryUseCase, tools, models, tasks]);
+
   const handleModelChange = (modelId: string, val: number) => {
-    setModels(prev => ({ ...prev, [modelId]: val }));
+    setModels((prev) => ({ ...prev, [modelId]: val }));
   };
 
   const handleTaskChange = (taskType: string, val: number) => {
-    setTasks(prev => ({ ...prev, [taskType]: val }));
+    setTasks((prev) => ({ ...prev, [taskType]: val }));
   };
+
+  const handleToolChange = <K extends keyof ToolProfile>(toolId: string, field: K, value: ToolProfile[K]) => {
+    setTools((prev) => prev.map((tool) => tool.id === toolId ? { ...tool, [field]: value } : tool));
+  };
+
+  const toolSpendTotal = tools.filter((tool) => tool.active).reduce((sum, tool) => sum + tool.monthlySpend, 0);
 
   // Helper to auto-balance models to sum to 100%
   const autoBalanceModels = () => {
@@ -53,13 +110,13 @@ export default function SpendForm({ onAuditComplete }: SpendFormProps) {
     }
     const equalShare = Math.round(100 / activeModels.length);
     const newModels = { ...models };
-    Object.keys(newModels).forEach(k => {
+    Object.keys(newModels).forEach((k) => {
       newModels[k] = models[k] > 0 ? equalShare : 0;
     });
     // Adjust remainder
     const sum = Object.values(newModels).reduce((s, x) => s + x, 0);
     if (sum !== 100 && activeModels.length > 0) {
-      newModels[activeModels[0][0]] += (100 - sum);
+      newModels[activeModels[0][0]] += 100 - sum;
     }
     setModels(newModels);
   };
@@ -73,12 +130,12 @@ export default function SpendForm({ onAuditComplete }: SpendFormProps) {
     }
     const equalShare = Math.round(100 / activeTasks.length);
     const newTasks = { ...tasks };
-    Object.keys(newTasks).forEach(k => {
+    Object.keys(newTasks).forEach((k) => {
       newTasks[k] = tasks[k] > 0 ? equalShare : 0;
     });
     const sum = Object.values(newTasks).reduce((s, x) => s + x, 0);
     if (sum !== 100 && activeTasks.length > 0) {
-      newTasks[activeTasks[0][0]] += (100 - sum);
+      newTasks[activeTasks[0][0]] += 100 - sum;
     }
     setTasks(newTasks);
   };
@@ -113,6 +170,9 @@ export default function SpendForm({ onAuditComplete }: SpendFormProps) {
       vectorDbSpend,
       promptCachingAdopted,
       hasObservability,
+      teamSize,
+      primaryUseCase,
+      tools: tools.filter(tool => tool.active),
       modelsUsed: Object.entries(models)
         .filter(([_, percentage]) => percentage > 0)
         .map(([modelId, percentage]) => ({ modelId, percentage })),
@@ -193,6 +253,124 @@ export default function SpendForm({ onAuditComplete }: SpendFormProps) {
               onChange={e => setVectorDbSpend(Number(e.target.value))} 
               required
             />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>
+              Total Team Size
+            </label>
+            <input 
+              type="number" 
+              min="1" 
+              value={teamSize} 
+              onChange={e => setTeamSize(Number(e.target.value))} 
+              required
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>
+              Primary Use Case
+            </label>
+            <select 
+              value={primaryUseCase} 
+              onChange={e => setPrimaryUseCase(e.target.value as any)}
+            >
+              <option value="coding">Coding</option>
+              <option value="writing">Writing</option>
+              <option value="data">Data</option>
+              <option value="research">Research</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+        </div>
+
+        <div style={{ padding: '24px', borderRadius: '16px', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <div>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: 0 }}>Current Tool Inventory</h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: '6px 0 0' }}>
+                Capture each connected tool, plan, seats, and spend for a defensible audit.
+              </p>
+            </div>
+            <div style={{ textAlign: 'right', fontSize: '0.95rem', color: 'var(--text-muted)' }}>
+              Active tool spend: ${toolSpendTotal.toLocaleString()}
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gap: '16px' }}>
+            {tools.map((tool) => {
+              const toolMeta = TOOL_PLAN_DATA[tool.id];
+              return (
+                <div key={tool.id} style={{ display: 'grid', gap: '12px', gridTemplateColumns: '1fr', padding: '18px', borderRadius: '14px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center' }}>
+                    <div>
+                      <div style={{ fontSize: '0.95rem', fontWeight: 700 }}>{toolMeta?.name || tool.id}</div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>{toolMeta?.provider}</div>
+                    </div>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem' }}>
+                      <input
+                        type="checkbox"
+                        checked={tool.active}
+                        onChange={(e) => handleToolChange(tool.id, 'active', e.target.checked)}
+                      />
+                      Active
+                    </label>
+                  </div>
+
+                  <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>
+                        Plan
+                      </label>
+                      <select
+                        value={tool.plan}
+                        onChange={(e) => handleToolChange(tool.id, 'plan', e.target.value as string)}
+                      >
+                        {Object.entries(toolMeta?.plans || {}).map(([planId, plan]) => (
+                          <option key={planId} value={planId}>{plan.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>
+                        Monthly Spend ($)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={tool.monthlySpend}
+                        onChange={(e) => handleToolChange(tool.id, 'monthlySpend', Number(e.target.value))}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>
+                        Seats
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={tool.seats}
+                        onChange={(e) => handleToolChange(tool.id, 'seats', Number(e.target.value))}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>
+                        Use Case
+                      </label>
+                      <select
+                        value={tool.useCase}
+                        onChange={(e) => handleToolChange(tool.id, 'useCase', e.target.value as any)}
+                      >
+                        <option value="coding">Coding</option>
+                        <option value="writing">Writing</option>
+                        <option value="data">Data</option>
+                        <option value="research">Research</option>
+                        <option value="mixed">Mixed</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

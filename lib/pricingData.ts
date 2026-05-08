@@ -110,6 +110,347 @@ export const PRICING_DATA: Record<string, ModelPricing> = {
   },
 };
 
+export type ToolUseCase = 'coding' | 'writing' | 'data' | 'research' | 'mixed';
+
+export interface ToolPlanDefinition {
+  name: string;
+  provider: string;
+  description: string;
+  plans: Record<string, {
+    label: string;
+    monthlyBase: number;
+    perSeat: number;
+    seatsIncluded: number;
+    description: string;
+    source: string;
+  }>;
+  bestFor: Record<ToolUseCase, string>;
+}
+
+export interface ToolProfile {
+  id: string;
+  plan: string;
+  monthlySpend: number;
+  seats: number;
+  useCase: ToolUseCase;
+  active: boolean;
+}
+
+export const TOOL_PLAN_DATA: Record<string, ToolPlanDefinition> = {
+  cursor: {
+    name: 'Cursor',
+    provider: 'Cursor',
+    description: 'AI-driven coding assistant for individual and team workflows.',
+    plans: {
+      hobby: {
+        label: 'Hobby',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 1,
+        description: 'Free tier for a single contributor.',
+        source: 'https://cursor.com/pricing',
+      },
+      pro: {
+        label: 'Pro',
+        monthlyBase: 0,
+        perSeat: 29,
+        seatsIncluded: 1,
+        description: 'Single-user paid tier with premium AI features.',
+        source: 'https://cursor.com/pricing',
+      },
+      business: {
+        label: 'Business',
+        monthlyBase: 0,
+        perSeat: 69,
+        seatsIncluded: 1,
+        description: 'Team collaboration tier designed for small engineering groups.',
+        source: 'https://cursor.com/pricing',
+      },
+      enterprise: {
+        label: 'Enterprise',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Custom pricing for large organizations.',
+        source: 'https://cursor.com/pricing',
+      },
+    },
+    bestFor: {
+      coding: 'Collaborative engineering workflows, code review, and agent orchestration.',
+      writing: 'Developer documentation and README generation.',
+      data: 'Data engineering and query generation integrations.',
+      research: 'Rapid prototyping and experimentation for AI-infused applications.',
+      mixed: 'Cross-functional product teams that mix code and documentation creation.',
+    },
+  },
+  'github-copilot': {
+    name: 'GitHub Copilot',
+    provider: 'GitHub',
+    description: 'AI coding partner for developers with seat-based licensing.',
+    plans: {
+      individual: {
+        label: 'Individual',
+        monthlyBase: 0,
+        perSeat: 10,
+        seatsIncluded: 1,
+        description: 'Personal Copilot license at $10/user per month.',
+        source: 'https://github.com/features/copilot',
+      },
+      business: {
+        label: 'Business',
+        monthlyBase: 0,
+        perSeat: 19,
+        seatsIncluded: 1,
+        description: 'Team seats for organizations with centralized billing.',
+        source: 'https://github.com/features/copilot',
+      },
+      enterprise: {
+        label: 'Enterprise',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Custom enterprise licensing and compliance options.',
+        source: 'https://github.com/features/copilot',
+      },
+    },
+    bestFor: {
+      coding: 'Deep editor integration and pair programming assistance.',
+      writing: 'Documentation snippets and comment generation support.',
+      data: 'Query generation for SQL and code-based ETL tasks.',
+      research: 'Prototype code exploration and sample generation.',
+      mixed: 'Teams that need AI assistance across software and documentation.',
+    },
+  },
+  claude: {
+    name: 'Claude',
+    provider: 'Anthropic',
+    description: 'Claude business and API pricing for chat, code, and enterprise workflows.',
+    plans: {
+      free: {
+        label: 'Free',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 1,
+        description: 'No-cost access for personal or exploratory use.',
+        source: 'https://claude.com/pricing',
+      },
+      pro: {
+        label: 'Pro',
+        monthlyBase: 0,
+        perSeat: 20,
+        seatsIncluded: 1,
+        description: 'Paid personal tier with higher limits and priority access.',
+        source: 'https://claude.com/pricing',
+      },
+      max: {
+        label: 'Max',
+        monthlyBase: 0,
+        perSeat: 30,
+        seatsIncluded: 1,
+        description: 'Enhanced experience for high-volume knowledge and reasoning workflows.',
+        source: 'https://claude.com/pricing',
+      },
+      team: {
+        label: 'Team',
+        monthlyBase: 0,
+        perSeat: 24,
+        seatsIncluded: 1,
+        description: 'Seats for collaborative business usage.',
+        source: 'https://claude.com/pricing',
+      },
+      enterprise: {
+        label: 'Enterprise',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Custom enterprise contract with SLAs and compliance.',
+        source: 'https://claude.com/pricing',
+      },
+      'api-direct': {
+        label: 'API direct',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Usage-priced Anthropic API access based on token volume.',
+        source: 'https://www.anthropic.com/pricing',
+      },
+    },
+    bestFor: {
+      coding: 'High-quality code generation and reasoning with Anthropic models.',
+      writing: 'Long-form drafting and content workflows with context-rich chat.',
+      data: 'Large-context retrieval and extraction across enterprise data.',
+      research: 'Iterative model experiments with performance guarantees.',
+      mixed: 'Cross-functional teams that need both chat and API access.',
+    },
+  },
+  chatgpt: {
+    name: 'ChatGPT',
+    provider: 'OpenAI',
+    description: 'ChatGPT subscription licensing and API direct use cases.',
+    plans: {
+      plus: {
+        label: 'Plus',
+        monthlyBase: 20,
+        perSeat: 0,
+        seatsIncluded: 1,
+        description: 'Single-user ChatGPT Plus at $20/month.',
+        source: 'https://openai.com/chatgpt',
+      },
+      team: {
+        label: 'Team',
+        monthlyBase: 0,
+        perSeat: 30,
+        seatsIncluded: 1,
+        description: 'Per-seat Team plan for small groups sharing access.',
+        source: 'https://openai.com/chatgpt',
+      },
+      enterprise: {
+        label: 'Enterprise',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Custom enterprise terms with compliance and controls.',
+        source: 'https://openai.com/chatgpt',
+      },
+      'api-direct': {
+        label: 'API direct',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Usage-based OpenAI API access billed per token.',
+        source: 'https://openai.com/pricing',
+      },
+    },
+    bestFor: {
+      coding: 'Conversational code assistance and prototyping.',
+      writing: 'Drafting, editing, and marketing content workflows.',
+      data: 'Exploratory analysis and text-to-data conversions.',
+      research: 'Idea synthesis, notes, and hypothesis testing.',
+      mixed: 'Teams that switch between chat and code consistently.',
+    },
+  },
+  'anthropic-api': {
+    name: 'Anthropic API',
+    provider: 'Anthropic',
+    description: 'Direct API access for Anthropic models and token billing.',
+    plans: {
+      'api-direct': {
+        label: 'API direct',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Token-based Anthropic API usage.',
+        source: 'https://www.anthropic.com/pricing',
+      },
+    },
+    bestFor: {
+      coding: 'Embedding Claude into custom code pipelines.',
+      writing: 'Custom long-form generation and scaling.',
+      data: 'Large-context document retrieval and extraction.',
+      research: 'Benchmarks and custom LLM applications.',
+      mixed: 'API-first teams combining chat and production code.',
+    },
+  },
+  'openai-api': {
+    name: 'OpenAI API',
+    provider: 'OpenAI',
+    description: 'Direct OpenAI API access for prompt-based model usage.',
+    plans: {
+      'api-direct': {
+        label: 'API direct',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Usage-based OpenAI API billing.',
+        source: 'https://openai.com/pricing',
+      },
+    },
+    bestFor: {
+      coding: 'Programmatic model access and fine-tuned pipelines.',
+      writing: 'High-volume generation with token-optimized prompts.',
+      data: 'Vector retrieval, embeddings, and structured outputs.',
+      research: 'Model experiments and token-level efficiency analysis.',
+      mixed: 'Mixed workloads that need direct API routing.',
+    },
+  },
+  gemini: {
+    name: 'Gemini',
+    provider: 'Google',
+    description: 'Gemini Pro, Ultra, and API plan options for multimodal workloads.',
+    plans: {
+      pro: {
+        label: 'Pro',
+        monthlyBase: 20,
+        perSeat: 0,
+        seatsIncluded: 1,
+        description: 'Gemini Pro monthly subscription.',
+        source: 'https://developers.generativeai.google/products/model-pricing',
+      },
+      ultra: {
+        label: 'Ultra',
+        monthlyBase: 40,
+        perSeat: 0,
+        seatsIncluded: 1,
+        description: 'Gemini Ultra monthly subscription for advanced reasoning.',
+        source: 'https://developers.generativeai.google/products/model-pricing',
+      },
+      'api-direct': {
+        label: 'API direct',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Token-based Gemini API access.',
+        source: 'https://developers.generativeai.google/products/model-pricing',
+      },
+    },
+    bestFor: {
+      coding: 'Multimodal agent and autonomous workflow execution.',
+      writing: 'Large-context content creation and summarization.',
+      data: 'Massive token contexts for retrieval-augmented workflows.',
+      research: 'High-capacity experiments with long-context reasoning.',
+      mixed: 'Large teams using both API and chat interactions.',
+    },
+  },
+  windsurf: {
+    name: 'Windsurf',
+    provider: 'Windsurf',
+    description: 'Open-source or lightweight inference provider for cost-conscious teams.',
+    plans: {
+      free: {
+        label: 'Free',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 1,
+        description: 'Free open-source access with self-managed deployment.',
+        source: 'https://windsurf.ai',
+      },
+      pro: {
+        label: 'Pro',
+        monthlyBase: 15,
+        perSeat: 0,
+        seatsIncluded: 1,
+        description: 'Paid Windsurf tier for teams that need turnkey support.',
+        source: 'https://windsurf.ai',
+      },
+      enterprise: {
+        label: 'Enterprise',
+        monthlyBase: 0,
+        perSeat: 0,
+        seatsIncluded: 0,
+        description: 'Custom pricing for large deployments.',
+        source: 'https://windsurf.ai',
+      },
+    },
+    bestFor: {
+      coding: 'Self-hosted or lightweight AI inference pipelines.',
+      writing: 'Cost-conscious draft generation and automation.',
+      data: 'Open-source vector and retrieval stacks.',
+      research: 'Proof-of-concept and low-cost experimentation.',
+      mixed: 'Small teams focused on efficient tooling and budgets.',
+    },
+  },
+};
+
 export interface AlternativeRecommendation {
   originalModelId: string;
   recommendedModelId: string;
