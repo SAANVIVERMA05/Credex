@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { getAudit } from '../../../lib/db';
 import ResultCard from '../../../components/ResultCard';
 import SummaryBox from '../../../components/SummaryBox';
+import AuditSummary from '../../../components/AuditSummary';
+import { generateAuditSummary } from '../../../lib/summary';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -11,6 +13,7 @@ interface PageProps {
 export default async function ResultPage({ params }: PageProps) {
   const { id } = await params;
   const auditResult = getAudit(id);
+  const summaryText = auditResult ? await generateAuditSummary(auditResult) : '';
 
   if (!auditResult) {
     return (
@@ -95,7 +98,7 @@ export default async function ResultPage({ params }: PageProps) {
       <main style={{ flex: 1, maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '48px 24px' }}>
         
         {/* Share Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '40px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
           <div>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
               Shared Audit Report • Created {new Date(auditResult.createdAt).toLocaleDateString()}
@@ -109,8 +112,54 @@ export default async function ResultPage({ params }: PageProps) {
           </div>
         </div>
 
+        {/* Savings Hero */}
+        <div className="glass-panel" style={{ padding: '36px', marginBottom: '32px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px' }}>
+              <div>
+                <span style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: '10px' }}>
+                  Total Expected Savings
+                </span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', alignItems: 'baseline' }}>
+                  <div>
+                    <div style={{ fontSize: '3rem', fontWeight: 900, lineHeight: 1, color: 'var(--success)' }}>${auditResult.monthlySavings.toLocaleString()}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginTop: '6px' }}>/ month</div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '2.2rem', fontWeight: 900, lineHeight: 1, color: 'var(--primary)' }}>${auditResult.annualSavings.toLocaleString()}</div>
+                    <div style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginTop: '6px' }}>/ year</div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ flex: '1 1 320px', minWidth: '280px' }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: '1rem', lineHeight: 1.7, marginBottom: '16px' }}>
+                  This audit estimates your current AI stack can save ${auditResult.monthlySavings.toLocaleString()} per month by tightening model routing, plan-fit, and prompt architecture.
+                </p>
+                {auditResult.monthlySavings > 500 ? (
+                  <div className="glass-panel" style={{ padding: '18px', background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.15)' }}>
+                    <div style={{ fontWeight: 700, marginBottom: '8px' }}>Credex is the way to capture more of that savings.</div>
+                    <p style={{ margin: 0, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                      Your savings opportunity is substantial. Credex surfaces the execution plan, so you can convert estimated optimizations into real AI spend reductions faster.
+                    </p>
+                  </div>
+                ) : auditResult.monthlySavings < 100 ? (
+                  <div className="glass-panel" style={{ padding: '18px', background: 'rgba(59, 130, 246, 0.08)', border: '1px solid rgba(59, 130, 246, 0.15)' }}>
+                    <div style={{ fontWeight: 700, marginBottom: '8px' }}>You’re spending well.</div>
+                    <p style={{ margin: 0, color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                      This report found only modest headroom today. We’ll still make sure you are first to know when new optimizations become available for your stack.
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* AI Summary */}
+        <AuditSummary auditResult={auditResult} initialSummary={summaryText} />
+
         {/* Audit Results Dashboard Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '32px', alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '32px', alignItems: 'start', marginTop: '32px' }}>
           <ResultCard result={auditResult} isSharePage={true} />
           <SummaryBox recommendations={auditResult.recommendations} />
         </div>

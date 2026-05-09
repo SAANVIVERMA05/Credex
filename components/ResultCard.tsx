@@ -192,6 +192,18 @@ export default function ResultCard({ result, isSharePage = false }: ResultCardPr
                     <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>${assessment.monthlySpend.toLocaleString()} / mo</div>
                   </div>
                 </div>
+
+                <div style={{ display: 'grid', gap: '8px', marginBottom: '10px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+                    <span>Current spend</span>
+                    <span>${assessment.monthlySpend.toLocaleString()} / mo</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: assessment.estimatedSavings > 0 ? 'var(--success)' : 'var(--text-muted)', fontSize: '0.82rem', fontWeight: 600 }}>
+                    <span>Potential savings</span>
+                    <span>{assessment.estimatedSavings > 0 ? `+ $${assessment.estimatedSavings.toLocaleString()} / mo` : 'Aligned'}</span>
+                  </div>
+                </div>
+
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: '1.6', margin: 0 }}>{assessment.recommendation}</p>
               </div>
             ))}

@@ -59,3 +59,10 @@ Updated results to show both model-cost recommendations and tool-plan assessment
 Verified the app compiles successfully with npm run build
 **Blockers / what I'm stuck on:** None this was a planning and orientation day.
 **Plan for tomorrow:** Progress going on with more learning
+
+## Day 3 — 2026-05-10
+**Hours worked:** 6
+**What I did:** Built the audit results page with a strong focus on visual presentation and user clarity. Added the hero section displaying total monthly and annual savings prominently along with detailed per-tool breakdowns showing current spend, recommended actions, estimated savings, and short explanations. Implemented conditional flows for high-savings and low-savings audits to keep recommendations honest and realistic. Also integrated AI-generated personalized summaries using an LLM with proper fallback handling for API failures. Worked on refining UI consistency, improving responsiveness, and making the results page feel shareable and polished.
+**What I learned:** Learned how important trust and transparency are in financial/audit-based products. Instead of forcing savings everywhere, it is better UX to honestly tell users when their stack is already optimized. Also gained experience designing fallback systems around AI integrations so the application remains stable even when external APIs fail.
+**Blockers / what I'm stuck on:** Fine-tuning the balance between detailed audit insights and keeping the UI visually clean without overwhelming the user.
+**Plan for tomorrow:** Improve audit calculation accuracy, optimize component structure, and finalize AI prompt documentation in PROMPTS.md.

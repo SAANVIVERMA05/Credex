@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import SpendForm from '../components/SpendForm';
 import ResultCard from '../components/ResultCard';
 import SummaryBox from '../components/SummaryBox';
+import AuditSummary from '../components/AuditSummary';
 import { AuditResult } from '../lib/auditEngine';
 
 export default function Home() {
@@ -132,6 +133,9 @@ export default function Home() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '32px', alignItems: 'start' }}>
                 <ResultCard result={auditResult} />
                 <SummaryBox recommendations={auditResult.recommendations} />
+              </div>
+              <div style={{ marginTop: '32px' }}>
+                <AuditSummary auditResult={auditResult} />
               </div>
             </div>
           )}
