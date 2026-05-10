@@ -66,3 +66,10 @@ Verified the app compiles successfully with npm run build
 **What I learned:** Learned how important trust and transparency are in financial/audit-based products. Instead of forcing savings everywhere, it is better UX to honestly tell users when their stack is already optimized. Also gained experience designing fallback systems around AI integrations so the application remains stable even when external APIs fail.
 **Blockers / what I'm stuck on:** Fine-tuning the balance between detailed audit insights and keeping the UI visually clean without overwhelming the user.
 **Plan for tomorrow:** Improve audit calculation accuracy, optimize component structure, and finalize AI prompt documentation in PROMPTS.md.
+
+## Day 4 — 2026-05-11
+**Hours worked:** 6
+**What I did:** Continued improving the project foundation by refining the folder structure and enhancing the prototype UI created using Antigravity. I also reviewed the overall workflow and analyzed how different modules would connect together in a scalable way. Spent time researching implementation decisions instead of relying completely on AI-generated solutions, which helped me better understand the reasoning behind each feature and architecture choice.
+**What I learned:** Learned the importance of thinking like a founder while building a project from scratch — considering scalability, maintainability, edge cases, documentation, and future expansion from the beginning. I also realized how valuable it is to deeply understand the “why” behind technical decisions rather than just generating solutions quickly.
+**Blockers / what I'm stuck on:** No major blockers today; mainly focused on improving clarity, structure, and long-term planning of the application.
+**Plan for tomorrow:** Start implementing core backend functionality including lead capture, database integration, and transactional email flow while documenting technical decisions properly.
