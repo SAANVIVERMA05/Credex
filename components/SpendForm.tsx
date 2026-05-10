@@ -193,6 +193,14 @@ export default function SpendForm({ onAuditComplete }: SpendFormProps) {
       }
 
       const data = await res.json() as AuditResult;
+
+      // Persist audit result so leads and share URLs can reference it immediately.
+      await fetch('/api/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
       onAuditComplete(data);
     } catch (err) {
       setError('Failed to compute AI audit. Please check your inputs and try again.');

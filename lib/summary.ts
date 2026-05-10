@@ -1,5 +1,7 @@
 import { AuditResult } from './auditEngine';
 
+// The full AI prompt is documented in PROMPTS.md under "Audit Summary Generation".
+// This function uses Anthropic Claude to generate a client-ready 100-word summary.
 export async function generateAuditSummary(audit: AuditResult): Promise<string> {
   try {
     const apiKey = process.env.ANTHROPIC_API_KEY;

@@ -48,10 +48,12 @@ npx ts-node tests/audit.test.ts
   - `result/[id]/`: Shared results page
   - `api/audit/`: Running calculations endpoint
   - `api/save/`: DB persistence endpoint
-  - `api/email/`: Mock email reports endpoint
+  - `api/email/`: Audit report email endpoint
+  - `api/leads/`: Lead capture + confirmation endpoint with honeypot and rate limiting
 - `components/`: Modular React components
   - `SpendForm.tsx`: Input configuration form
   - `ResultCard.tsx`: Metric outputs & share controls
+  - `NotifySignup.tsx`: Lead capture form with optional company, role, and team size fields
   - `SummaryBox.tsx`: Recommendation cards & implementation snippets
 - `lib/`: Business logic and database
   - `auditEngine.ts`: Core audit math

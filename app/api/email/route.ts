@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getAudit } from '../../../lib/db';
+import { sendTransactionalEmail } from '../../../lib/email';
 
 export async function POST(request: Request) {
   try {
     const { email, auditId } = await request.json() as { email: string; auditId: string };
-    
+
     if (!email || !auditId) {
       return NextResponse.json({ error: 'Email and Audit ID are required.' }, { status: 400 });
     }
@@ -14,14 +15,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Audit result not found.' }, { status: 404 });
     }
 
-    // Mock sending email
-    console.log(`[MOCK EMAIL] Sending AI Spend Audit Report to ${email}`);
-    console.log(`[MOCK EMAIL] Company: ${audit.companyName}`);
-    console.log(`[MOCK EMAIL] Savings: $${audit.monthlySavings}/month ($${audit.annualSavings}/year)`);
+    const subject = `Credex AI Spend Audit for ${audit.companyName}`;
+    const text = `Here is your Credex audit summary for ${audit.companyName}.
 
-    // In a real application, we would use nodemailer or a transactional email API (SendGrid, Resend) here.
-    
-    return NextResponse.json({ success: true, message: `Report successfully sent to ${email} (Mocked)` });
+Monthly savings estimate: $${audit.monthlySavings}/mo
+Annual savings estimate: $${audit.annualSavings}/yr
+
+Recommendations include model routing, prompt caching, and tool plan fit improvements.
+
+Visit Credex to generate a permanent share link or review the full report.`;
+    const html = `<p>Here is your Credex audit summary for <strong>${audit.companyName}</strong>.</p>
+<p><strong>Monthly savings estimate:</strong> $${audit.monthlySavings}/mo<br /><strong>Annual savings estimate:</strong> $${audit.annualSavings}/yr</p>
+<p>Recommendations include model routing, prompt caching, and tool plan fit improvements.</p>
+<p>Visit Credex to generate a permanent share link or review the full report.</p>`;
+
+    try {
+      await sendTransactionalEmail({ to: email, subject, html, text });
+      return NextResponse.json({ success: true, message: `Report successfully sent to ${email}.` });
+    } catch (sendError) {
+      console.error('Transactional email error:', sendError);
+      return NextResponse.json({ success: true, message: `Report captured, but email delivery could not be completed.`, warning: true });
+    }
   } catch (error) {
     console.error('Email API error:', error);
     return NextResponse.json({ error: 'An error occurred while sending email.' }, { status: 500 });

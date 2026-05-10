@@ -68,9 +68,9 @@ export default function AuditSummary({ auditResult, initialSummary }: AuditSumma
         {isLoading ? 'Preparing your AI-powered summary…' : summary}
       </div>
 
-      {auditResult.monthlySavings < 100 ? (
-        <NotifySignup auditId={auditResult.id} />
-      ) : auditResult.monthlySavings > 500 ? (
+      <NotifySignup auditId={auditResult.id} companyName={auditResult.companyName} teamSize={auditResult.teamSize} />
+
+      {auditResult.monthlySavings > 500 ? (
         <div className="glass-panel" style={{ padding: '20px', border: '1px solid rgba(139,92,246,0.25)' }}>
           <div style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '10px' }}>Capture more value with Credex</div>
           <p style={{ color: 'var(--text-muted)', lineHeight: 1.7, marginBottom: '16px' }}>

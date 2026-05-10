@@ -51,6 +51,7 @@ export interface AuditResult {
   id: string;
   companyName: string;
   createdAt: string;
+  teamSize: number;
   currentSpend: number;
   optimizedSpend: number;
   monthlySavings: number;
@@ -519,6 +520,7 @@ const openai = new OpenAI({
     id: uniqueId,
     companyName,
     createdAt,
+    teamSize,
     currentSpend: finalCurrentSpend,
     optimizedSpend,
     monthlySavings,
