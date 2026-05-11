@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { getAudit } from '../../../lib/db';
 import ResultCard from '../../../components/ResultCard';
 import SummaryBox from '../../../components/SummaryBox';
@@ -10,9 +11,50 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const auditResult = await getAudit(id);
+
+  if (!auditResult) {
+    return {
+      title: 'Credex Audit Report Not Found',
+      description: 'This shared Credex audit link could not be found.',
+    };
+  }
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://credex.example';
+  const pageUrl = `${siteUrl.replace(/\/$/, '')}/result/${auditResult.id}`;
+  const title = `Credex AI Spend Audit — $${auditResult.monthlySavings.toLocaleString()}/mo savings`;
+
+  return {
+    title,
+    description: `Shared Credex audit report estimating $${auditResult.annualSavings.toLocaleString()} in annual AI spend savings. Public audit version omits company details.`,
+    openGraph: {
+      title,
+      description: `Shared Credex audit report estimating $${auditResult.annualSavings.toLocaleString()} in annual AI spend savings. Public audit version omits company details.`,
+      type: 'article',
+      url: pageUrl,
+      siteName: 'Credex Audit',
+      images: [
+        {
+          url: `${siteUrl.replace(/\/$/, '')}/og-image.png`,
+          width: 1200,
+          height: 630,
+          alt: 'Credex AI Spend Audit',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: `Shared Credex audit report estimating $${auditResult.annualSavings.toLocaleString()} in annual AI spend savings.`,
+    },
+  };
+}
+
 export default async function ResultPage({ params }: PageProps) {
   const { id } = await params;
-  const auditResult = getAudit(id);
+  const auditResult = await getAudit(id);
   const summaryText = auditResult ? await generateAuditSummary(auditResult) : '';
 
   if (!auditResult) {
@@ -104,7 +146,7 @@ export default async function ResultPage({ params }: PageProps) {
               Shared Audit Report • Created {new Date(auditResult.createdAt).toLocaleDateString()}
             </span>
             <h1 style={{ fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.02em', marginTop: '4px' }}>
-              Optimization Report for <span className="text-gradient-primary">{auditResult.companyName}</span>
+              Optimization Report for <span className="text-gradient-primary">Your AI stack</span>
             </h1>
           </div>
           <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
@@ -156,7 +198,7 @@ export default async function ResultPage({ params }: PageProps) {
         </div>
 
         {/* AI Summary */}
-        <AuditSummary auditResult={auditResult} initialSummary={summaryText} />
+        <AuditSummary auditResult={auditResult} initialSummary={summaryText} isSharePage />
 
         {/* Audit Results Dashboard Grid */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '32px', alignItems: 'start', marginTop: '32px' }}>

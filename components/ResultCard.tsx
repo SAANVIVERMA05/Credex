@@ -16,6 +16,8 @@ export default function ResultCard({ result, isSharePage = false }: ResultCardPr
   const [emailSuccess, setEmailSuccess] = useState('');
   const [copySuccess, setCopySuccess] = useState(false);
 
+  const title = isSharePage ? 'Shared AI Spend Audit' : `${result.companyName} Cost Audit`;
+
   const handleSaveAndShare = async () => {
     setSaving(true);
     try {
@@ -77,7 +79,7 @@ export default function ResultCard({ result, isSharePage = false }: ResultCardPr
             Audit Result Generated
           </span>
           <h2 style={{ fontSize: '1.8rem', fontWeight: 800, marginTop: '4px', letterSpacing: '-0.02em' }}>
-            {result.companyName} <span className="text-gradient-primary">Cost Audit</span>
+            {title} <span className="text-gradient-primary">Cost Audit</span>
           </h2>
         </div>
         <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid var(--success)', color: 'var(--success)', padding: '6px 14px', borderRadius: '20px', fontSize: '0.8rem', fontWeight: 600 }}>

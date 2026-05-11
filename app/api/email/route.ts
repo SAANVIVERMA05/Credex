@@ -1,16 +1,21 @@
 import { NextResponse } from 'next/server';
 import { getAudit } from '../../../lib/db';
 import { sendTransactionalEmail } from '../../../lib/email';
+import { isRateLimited } from '../../../lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
+    if (isRateLimited(request)) {
+      return NextResponse.json({ error: 'Too many email requests. Please wait a minute and try again.' }, { status: 429 });
+    }
+
     const { email, auditId } = await request.json() as { email: string; auditId: string };
 
     if (!email || !auditId) {
       return NextResponse.json({ error: 'Email and Audit ID are required.' }, { status: 400 });
     }
 
-    const audit = getAudit(auditId);
+    const audit = await getAudit(auditId);
     if (!audit) {
       return NextResponse.json({ error: 'Audit result not found.' }, { status: 404 });
     }

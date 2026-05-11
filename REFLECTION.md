@@ -5,11 +5,11 @@ A deep-dive review of architectural achievements, engineering compromises, and s
 ## Achievements
 1. **Mathematical Accuracy**: The audit engine successfully translates monthly bills back into estimated input/output token counts, enabling highly targeted, data-backed optimization recommendations rather than vague advice.
 2. **Premium Interface**: By avoiding common default browser elements and utilizing custom glassmorphism styles, we achieved a highly-polished dashboard look with smooth micro-animations.
-3. **No-Config Setup**: Using a simple JSON-based file system database (`db.json`) enables developers to run the application locally and enjoy fully functional state persistence and shareable links immediately without having to configure PostgreSQL, MongoDB, or Redis.
+3. **No-Config Setup with optional cloud backend**: A local JSON file system database (`db.json`) keeps the app runnable out-of-the-box, while optional Supabase storage is wired in for production-grade audit and lead persistence when environment credentials are provided.
 
 ## Engineering Compromises & Tech Debt
 1. **Static Token Ratio**: The token estimation assumes an average 4:1 input to output token ratio. While standard for conversational and agent workloads, specialized workloads (e.g. creative generation or short prompt classification) may vary.
-2. **Mock Email API**: The `api/email` endpoint prints to stdout instead of calling a real server like SendGrid or Resend to remain offline-friendly and preserve privacy.
+2. **Real transactional email support**: The backend supports Resend via `RESEND_API_KEY` and `RESEND_FROM_EMAIL`, while preserving a mock console fallback for local development.
 
 ## Future Roadmap & Opportunities
 - **Automated API log parsers**: Allow companies to upload actual JSON API logs (OpenAI, LangSmith, etc.) to get exact token calculations.

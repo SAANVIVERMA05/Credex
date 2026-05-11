@@ -2,40 +2,14 @@ import { NextResponse } from 'next/server';
 import { getAudit } from '../../../lib/db';
 import { saveLead } from '../../../lib/leads';
 import { sendTransactionalEmail } from '../../../lib/email';
+import { isRateLimited } from '../../../lib/rateLimit';
 
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX = 5;
-const rateMap = new Map<string, { count: number; firstSeen: number }>();
-
-function getClientIp(request: Request) {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    return forwarded.split(',')[0].trim();
-  }
-  return request.headers.get('x-real-ip') || 'unknown';
-}
-
-function checkRateLimit(ip: string) {
-  const now = Date.now();
-  const entry = rateMap.get(ip);
-
-  if (!entry || now - entry.firstSeen > RATE_LIMIT_WINDOW_MS) {
-    rateMap.set(ip, { count: 1, firstSeen: now });
-    return false;
-  }
-
-  if (entry.count >= RATE_LIMIT_MAX) {
-    return true;
-  }
-
-  rateMap.set(ip, { count: entry.count + 1, firstSeen: entry.firstSeen });
-  return false;
-}
+// This endpoint uses both a hidden honeypot field and a simple IP rate limit to block automated abuse.
+// The honeypot catches bots that fill every input, while the rate limiter prevents repeated form spam.
 
 export async function POST(request: Request) {
   try {
-    const ip = getClientIp(request);
-    if (checkRateLimit(ip)) {
+    if (isRateLimited(request)) {
       return NextResponse.json({ error: 'Too many lead capture requests. Please wait a minute and try again.' }, { status: 429 });
     }
 
@@ -59,7 +33,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Email and audit reference are required.' }, { status: 400 });
     }
 
-    const audit = getAudit(auditId);
+    const audit = await getAudit(auditId);
     if (!audit) {
       return NextResponse.json({ error: 'Referenced audit could not be found.' }, { status: 404 });
     }

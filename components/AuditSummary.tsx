@@ -7,9 +7,10 @@ import NotifySignup from './NotifySignup';
 interface AuditSummaryProps {
   auditResult: AuditResult;
   initialSummary?: string;
+  isSharePage?: boolean;
 }
 
-export default function AuditSummary({ auditResult, initialSummary }: AuditSummaryProps) {
+export default function AuditSummary({ auditResult, initialSummary, isSharePage = false }: AuditSummaryProps) {
   const [summary, setSummary] = useState(initialSummary || 'Generating your personalized summary...');
   const [isLoading, setIsLoading] = useState(!initialSummary);
   const [error, setError] = useState('');
@@ -68,7 +69,9 @@ export default function AuditSummary({ auditResult, initialSummary }: AuditSumma
         {isLoading ? 'Preparing your AI-powered summary…' : summary}
       </div>
 
-      <NotifySignup auditId={auditResult.id} companyName={auditResult.companyName} teamSize={auditResult.teamSize} />
+      {!isSharePage && (
+        <NotifySignup auditId={auditResult.id} companyName={auditResult.companyName} teamSize={auditResult.teamSize} />
+      )}
 
       {auditResult.monthlySavings > 500 ? (
         <div className="glass-panel" style={{ padding: '20px', border: '1px solid rgba(139,92,246,0.25)' }}>

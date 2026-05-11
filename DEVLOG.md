@@ -1,4 +1,3 @@
-
 ## Day 1 — 2026-05-08
 **Hours worked:** 5
 **What I did:** Created complete folder structure using antigravity for fast work plus build a prototype ui from it only and gone through the complete the work . its quite intersenting on how to tell everything by ourself rather than going complete on ai and researching and understanding why are we doing it .
@@ -73,3 +72,14 @@ Verified the app compiles successfully with npm run build
 **What I learned:** Learned the importance of thinking like a founder while building a project from scratch — considering scalability, maintainability, edge cases, documentation, and future expansion from the beginning. I also realized how valuable it is to deeply understand the “why” behind technical decisions rather than just generating solutions quickly.
 **Blockers / what I'm stuck on:** No major blockers today; mainly focused on improving clarity, structure, and long-term planning of the application.
 **Plan for tomorrow:** Start implementing core backend functionality including lead capture, database integration, and transactional email flow while documenting technical decisions properly.
+
+## Day 5 — 2026-05-12
+**Hours worked:** 5
+**What I did:** Implemented several backend and infrastructure improvements to make the application more production-ready and scalable. Added optional Supabase audit storage with a local db.json fallback for easier local development, and converted audit-related functions to asynchronous operations for cloud compatibility. Improved backend reliability by adding shared IP-based rate limiting, transactional email support, honeypot spam protection, and persistent lead storage using Supabase with local fallback support.
+
+On the frontend side, I enhanced the public share audit experience by creating unique public share pages, improving report presentation, adding Open Graph and Twitter preview metadata, and removing company-identifying details for privacy-safe sharing. I also disabled internal lead forms on public audit pages and refined the architecture to support cleaner scalability and modular integrations. Additionally, I documented the new Supabase backend flow and Resend email integration in the project reflection and technical documentation.
+
+
+**What I learned:** Learned more about designing production-ready systems with proper fallbacks, asynchronous data handling, spam protection, rate limiting, and transactional workflows. I also gained deeper understanding of how scalable backend architecture, public sharing systems, and cloud integrations should be structured to support both local development and deployment environments efficiently.
+**Blockers / what I'm stuck on:** No major blockers today. Most of the time was spent refining infrastructure, improving backend reliability, and polishing the public sharing workflow.
+**Plan for tomorrow:** Focus on implementing more core business logic, improving analytics/report generation workflows, refining database schemas, and optimizing the end-to-end lead capture and audit experience further.

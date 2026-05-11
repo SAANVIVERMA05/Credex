@@ -10,7 +10,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Invalid audit result payload.' }, { status: 400 });
     }
 
-    const success = saveAudit(body);
+    const success = await saveAudit(body);
     if (success) {
       return NextResponse.json({ success: true, id: body.id });
     } else {
