@@ -5,6 +5,7 @@ import { getAudit } from '../../../lib/db';
 import ResultCard from '../../../components/ResultCard';
 import SummaryBox from '../../../components/SummaryBox';
 import AuditSummary from '../../../components/AuditSummary';
+import PDFExportButton from '../../../components/PDFExportButton';
 import { generateAuditSummary } from '../../../lib/summary';
 
 interface PageProps {
@@ -149,8 +150,11 @@ export default async function ResultPage({ params }: PageProps) {
               Optimization Report for <span className="text-gradient-primary">Your AI stack</span>
             </h1>
           </div>
-          <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-            ID: <code style={{ fontFamily: 'var(--font-mono)', color: 'white', background: 'rgba(255,255,255,0.05)', padding: '2px 6px', borderRadius: '4px' }}>{auditResult.id}</code>
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+            <PDFExportButton auditId={auditResult.id} />
+            <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+              ID: <code style={{ fontFamily: 'var(--font-mono)', color: 'white', background: 'rgba(255,255,255,0.05)', padding: '2px 6px', borderRadius: '4px' }}>{auditResult.id}</code>
+            </div>
           </div>
         </div>
 

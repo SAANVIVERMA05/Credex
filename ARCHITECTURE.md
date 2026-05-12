@@ -2,7 +2,15 @@
 
 This document describes the structural and mathematical architecture of the Credex AI Spend Audit application.
 
-## 🔄 Core Data Flow
+## �️ Technology Stack Justification
+
+**Framework Choice: Next.js (App Router) with React and TypeScript**
+
+- **Next.js over alternatives**: Chosen for its hybrid rendering capabilities (SSR/SSG for SEO and performance), built-in API routes for serverless backend functionality, and excellent developer experience. Compared to vanilla React (requires additional tooling for routing and SSR), Vue/Nuxt (less mature TypeScript support), Svelte/SolidJS (smaller ecosystem for complex apps), Next.js provides the best balance of performance, scalability, and productivity for a data-heavy application like Credex.
+- **TypeScript**: Strongly preferred over plain JavaScript for type safety in complex audit calculations, better IDE support, and reduced runtime errors in production.
+- **Styling**: Vanilla CSS with design system approach for minimal bundle size and maximum performance, avoiding heavy UI libraries.
+
+## �🔄 Core Data Flow
 
 The application is split into three layers: UI (React client components), API (Next.js serverless route handlers), and Lib (Audit core calculations and persistence).
 

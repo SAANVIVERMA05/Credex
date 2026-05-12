@@ -1,4 +1,4 @@
-import { runAudit, AuditInput } from '../lib/auditEngine';
+import { runAudit, AuditInput } from '../lib/auditEngine.ts';
 
 function runTests() {
   console.log('🧪 Starting Audit Engine Unit Tests...\n');
@@ -18,6 +18,18 @@ function runTests() {
       { type: 'extraction', percentage: 20 },
       { type: 'coding', percentage: 20 },
       { type: 'reasoning', percentage: 20 }
+    ],
+    teamSize: 10,
+    primaryUseCase: 'coding',
+    tools: [
+      {
+        id: 'cursor',
+        plan: 'pro',
+        monthlySpend: 29,
+        seats: 1,
+        useCase: 'coding',
+        active: true
+      }
     ]
   };
 

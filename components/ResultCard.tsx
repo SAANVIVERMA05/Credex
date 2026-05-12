@@ -131,6 +131,22 @@ export default function ResultCard({ result, isSharePage = false }: ResultCardPr
             <div style={{ width: `${100 - result.savingsPercentage}%`, background: 'rgba(239, 68, 68, 0.6)' }}></div>
           </div>
         </div>
+
+        {/* Benchmark Comparison */}
+        <div style={{ padding: '20px', background: 'rgba(59, 130, 246, 0.02)', border: '1px solid rgba(59, 130, 246, 0.15)', borderRadius: '14px', textAlign: 'center' }}>
+          <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            Industry Benchmark
+          </div>
+          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '4px' }}>
+            ${result.benchmark.spendPerDeveloper}/dev
+          </div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+            Your AI spend per developer
+          </div>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            Companies your size average ${result.benchmark.industryAverage}/dev ({result.benchmark.comparison})
+          </div>
+        </div>
       </div>
 
       {/* Model Breakdown Chart & List */}
@@ -262,6 +278,35 @@ export default function ResultCard({ result, isSharePage = false }: ResultCardPr
                 </div>
               )}
             </form>
+
+            {/* Referral Program */}
+            <div style={{ padding: '16px', background: 'rgba(16, 185, 129, 0.02)', border: '1px solid rgba(16, 185, 129, 0.15)', borderRadius: '12px' }}>
+              <h4 style={{ fontSize: '0.9rem', fontWeight: 600, marginBottom: '8px', color: 'var(--success)' }}>
+                Share & Earn Perks 🎁
+              </h4>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                Share your audit with colleagues. When they run their own audit, both parties get priority support access.
+              </p>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input 
+                  type="text" 
+                  value={`https://credex.example?ref=${result.id}`} 
+                  readOnly 
+                  style={{ flex: 1, fontSize: '0.8rem', background: 'rgba(255,255,255,0.05)' }}
+                />
+                <button 
+                  onClick={() => {
+                    navigator.clipboard.writeText(`https://credex.example?ref=${result.id}`);
+                    setCopySuccess(true);
+                    setTimeout(() => setCopySuccess(false), 2000);
+                  }} 
+                  className="btn-secondary"
+                  style={{ fontSize: '0.8rem', padding: '6px 12px' }}
+                >
+                  {copySuccess ? 'Copied!' : 'Copy Link'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

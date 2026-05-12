@@ -65,6 +65,12 @@ export interface AuditResult {
   }[];
   recommendations: AuditRecommendation[];
   toolAssessments: ToolAssessment[];
+  benchmark: {
+    spendPerDeveloper: number;
+    industryAverage: number;
+    percentile: string;
+    comparison: string;
+  };
   stats: {
     estimatedInputTokensM: number;
     estimatedOutputTokensM: number;
@@ -516,6 +522,26 @@ const openai = new OpenAI({
   // Sort recommendations by savings DESC
   recommendations.sort((a, b) => b.monthlySavings - a.monthlySavings);
 
+  // Calculate benchmark
+  const spendPerDeveloper = teamSize > 0 ? Math.round(finalCurrentSpend / teamSize) : 0;
+  const benchmarkData = BENCHMARK_DATA.find(b => {
+    if (teamSize <= 5) return b.teamSizeRange === '1-5';
+    if (teamSize <= 20) return b.teamSizeRange === '6-20';
+    if (teamSize <= 50) return b.teamSizeRange === '21-50';
+    if (teamSize <= 100) return b.teamSizeRange === '51-100';
+    return b.teamSizeRange === '100+';
+  }) || BENCHMARK_DATA[BENCHMARK_DATA.length - 1];
+
+  let percentile = 'average';
+  if (spendPerDeveloper < benchmarkData.percentile25) percentile = 'below average';
+  else if (spendPerDeveloper > benchmarkData.percentile90) percentile = 'above average';
+  else if (spendPerDeveloper > benchmarkData.percentile75) percentile = 'high';
+  else if (spendPerDeveloper < benchmarkData.percentile25) percentile = 'low';
+
+  const comparison = spendPerDeveloper > benchmarkData.averageSpendPerDeveloper 
+    ? `$${spendPerDeveloper - benchmarkData.averageSpendPerDeveloper} above average`
+    : `$${benchmarkData.averageSpendPerDeveloper - spendPerDeveloper} below average`;
+
   return {
     id: uniqueId,
     companyName,
@@ -529,6 +555,12 @@ const openai = new OpenAI({
     modelBreakdown: finalModelBreakdown,
     recommendations,
     toolAssessments,
+    benchmark: {
+      spendPerDeveloper,
+      industryAverage: benchmarkData.averageSpendPerDeveloper,
+      percentile,
+      comparison,
+    },
     stats: {
       estimatedInputTokensM: Math.round(totalInputTokensM * 100) / 100,
       estimatedOutputTokensM: Math.round(totalOutputTokensM * 100) / 100,

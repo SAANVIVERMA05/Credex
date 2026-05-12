@@ -532,3 +532,49 @@ export const ALTERNATIVE_RECOMMENDATIONS: Record<string, AlternativeRecommendati
     }
   ]
 };
+
+export interface BenchmarkData {
+  teamSizeRange: string;
+  averageSpendPerDeveloper: number;
+  percentile25: number;
+  percentile75: number;
+  percentile90: number;
+}
+
+export const BENCHMARK_DATA: BenchmarkData[] = [
+  {
+    teamSizeRange: '1-5',
+    averageSpendPerDeveloper: 45,
+    percentile25: 20,
+    percentile75: 70,
+    percentile90: 120,
+  },
+  {
+    teamSizeRange: '6-20',
+    averageSpendPerDeveloper: 85,
+    percentile25: 40,
+    percentile75: 130,
+    percentile90: 200,
+  },
+  {
+    teamSizeRange: '21-50',
+    averageSpendPerDeveloper: 120,
+    percentile25: 60,
+    percentile75: 180,
+    percentile90: 280,
+  },
+  {
+    teamSizeRange: '51-100',
+    averageSpendPerDeveloper: 160,
+    percentile25: 80,
+    percentile75: 240,
+    percentile90: 350,
+  },
+  {
+    teamSizeRange: '100+',
+    averageSpendPerDeveloper: 220,
+    percentile25: 120,
+    percentile75: 320,
+    percentile90: 450,
+  },
+];
